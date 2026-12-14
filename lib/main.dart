@@ -1,8 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+// flutter_localizations 与拆分后的 material_ui/cupertino_ui 存在同名 delegate，
+// 这里隐藏冲突符号，统一用新包导出的 delegate（下方 localizationsDelegates）
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 
 import 'home/app_lock_gate.dart';
 import 'home/homepage.dart';

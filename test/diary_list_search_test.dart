@@ -6,7 +6,7 @@
 // TextField 灌文字、看渲染结果的 widget 测试能钉死这条链路。
 //
 // 数据通过 DiaryListPage 的可选 loader 参数注入，不碰 sqflite。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:calendardiary/user_data/diary_database.dart';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../date_base/almanac.dart';
 import '../date_base/holiday_data.dart';
@@ -9,12 +10,6 @@ import 'lock_screen.dart';
 import '../user_data/diary_database.dart';
 import '../user_data/task_reminder.dart';
 import '../theme/app_colors.dart';
-
-/// 「关于」页展示的农历算法版本
-///
-/// 升级 pubspec.yaml 中 lunar 依赖时请同步更新此处
-/// （运行时读取包版本需引入 package_info_plus，不值当）。
-const _kLunarVersion = 'lunar 1.7.8';
 
 /// 设置页（对应原 App 的「我的」Tab）
 class SettingsPage extends StatefulWidget {
@@ -28,6 +23,9 @@ class _SettingsPageState extends State<SettingsPage> {
   int _totalDiaries = 0;
   int _withMedia = 0;
   bool _loaded = false;
+
+  /// 运行时读取的 App 版本号；未取到前为空串（此时不渲染版本标签）。
+  String _appVersion = '';
 
   /// 「事项提醒」渠道的实际重要性；null = 尚未创建 / 查询失败。
   ///
@@ -53,9 +51,27 @@ class _SettingsPageState extends State<SettingsPage> {
   void initState() {
     super.initState();
     _loadStats();
+    _loadAppVersion();
     _loadReminderHealth();
     _loadLockStatus();
     _diarySub = DiaryDatabase.diaryChanged.stream.listen((_) => _loadStats());
+  }
+
+  /// 读取 App 版本号。
+  ///
+  /// 直接解析随包分发的 `pubspec.yaml`（已在 assets 中声明），版本号因此只有
+  /// 一个来源：改 pubspec 即同步，不会再出现「设置页写死 v4.2.0、实际已是
+  /// 4.3.0」的失真（农历算法行也不再硬编码库版本）。
+  Future<void> _loadAppVersion() async {
+    try {
+      final raw = await rootBundle.loadString('pubspec.yaml');
+      final m =
+          RegExp(r'^version:\s*([^\s#]+)', multiLine: true).firstMatch(raw);
+      final v = m?.group(1)?.split('+').first ?? '';
+      if (mounted && v.isNotEmpty) setState(() => _appVersion = v);
+    } catch (_) {
+      // 读取失败就不显示版本号，宁缺毋滥
+    }
   }
 
   /// 加载提醒可靠性相关的两项实测状态。
@@ -280,15 +296,16 @@ class _SettingsPageState extends State<SettingsPage> {
                           color: AppColors.textStrong,
                           fontWeight: FontWeight.w500)),
                   const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.red.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(3),
+                  if (_appVersion.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.red.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: Text('v$_appVersion',
+                          style: const TextStyle(fontSize: 11, color: AppColors.red)),
                     ),
-                    child: const Text('v4.2.0',
-                        style: TextStyle(fontSize: 11, color: AppColors.red)),
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -454,7 +471,7 @@ class _SettingsPageState extends State<SettingsPage> {
         _Section(title: '关于', children: [
           const _StatRow(label: '应用包名', value: 'me.iweek.CalendarDiary'),
           const _StatRow(label: '技术栈', value: 'Flutter + SQLite'),
-          const _StatRow(label: '日历算法', value: _kLunarVersion),
+          const _StatRow(label: '日历算法', value: 'lunar（农历 / 干支 / 节气）'),
         ]),
       ],
     );

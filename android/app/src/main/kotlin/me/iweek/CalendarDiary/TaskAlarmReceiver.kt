@@ -40,35 +40,35 @@ class TaskAlarmReceiver : BroadcastReceiver() {
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // 先删后建：已存在的渠道，其声音/振动等属性在这类国产 ROM 上会被
-            // 「固化」，后续 createNotificationChannel 的更新不会生效。
-            // 删掉重建才能确保用上我们想要的闹钟级配置。
-            try {
-                manager.deleteNotificationChannel(CHANNEL_ID)
-            } catch (_: Exception) {
+            // 只在渠道**不存在**时创建。
+            //
+            // 此前是「先删后建」，本意是绕开部分国产 ROM 对渠道属性的固化，
+            // 但它会连带重置用户手动调整过的「通知重要度」——设置页花了整段
+            // UI 引导用户把渠道调回「重要」，下一次响铃又被删掉重建，引导等于白做。
+            // 渠道属性只在首次创建时生效，这也是 Android 的既定语义，保持不动即可。
+            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+                val alarmSound: Uri = Settings.System.DEFAULT_NOTIFICATION_URI
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)!!
+
+                val channel =
+                    NotificationChannel(CHANNEL_ID, "事项提醒", NotificationManager.IMPORTANCE_HIGH)
+                        .apply {
+                            description = "日历事项闹钟提醒"
+                            setSound(
+                                alarmSound,
+                                AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .build()
+                            )
+                            // 按需求不震动：显式关闭渠道振动
+                            enableVibration(false)
+                            setShowBadge(true)
+                            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                        }
+                manager.createNotificationChannel(channel)
             }
-
-            val alarmSound: Uri = Settings.System.DEFAULT_NOTIFICATION_URI
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)!!
-
-            val channel =
-                NotificationChannel(CHANNEL_ID, "事项提醒", NotificationManager.IMPORTANCE_HIGH)
-                    .apply {
-                        description = "日历事项闹钟提醒"
-                        setSound(
-                            alarmSound,
-                            AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ALARM)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                .build()
-                        )
-                        // 按需求不震动：显式关闭渠道振动
-                        enableVibration(false)
-                        setShowBadge(true)
-                        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                    }
-            manager.createNotificationChannel(channel)
             val cur = manager.getNotificationChannel(CHANNEL_ID)
             debug(
                 context,

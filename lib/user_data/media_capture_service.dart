@@ -52,7 +52,6 @@ class MediaCaptureService {
   final AudioRecorder _recorder = AudioRecorder();
 
   bool _recording = false;
-  bool get isRecording => _recording;
 
   /// 本次录音的开始时刻，用于在停止时算出真实时长
   ///
@@ -192,7 +191,4 @@ class MediaCaptureService {
     }
     return out;
   }
-
-  /// 打开系统设置（权限被永久拒绝时引导）
-  Future<bool> openSettings() => openAppSettings();
 }

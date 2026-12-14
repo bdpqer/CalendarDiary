@@ -518,17 +518,33 @@ class DiaryDatabase {
     return dir.path;
   }
 
+  /// 某类媒体的兜底扩展名（源文件扩展名不可识别时使用）
+  static String _defaultExt(MediaType type) => switch (type) {
+        MediaType.image => '.jpg',
+        MediaType.video => '.mp4',
+        MediaType.audio => '.m4a',
+      };
+
   /// 导入外部文件（如相册/相机产物）到应用私有目录
+  ///
+  /// 两点约束：
+  /// 1. 扩展名保留源文件的真实类型 —— 相册里的 .png、相机产出的 .mov
+  ///    不再被强行改写成 .jpg/.mp4（改名不改内容会让分享到外部应用时失败）；
+  /// 2. 文件名带毫秒时间戳，冲突时追加序号 —— 多选导入在同一毫秒内连续
+  ///    复制时，旧实现会互相覆盖，两条附件指向同一文件、其中一张永久丢失。
   Future<String> importFile(String srcPath, MediaType type, int year) async {
     final dir = await mediaDir(year);
-    final ext = type == MediaType.audio
-        ? '.m4a'
-        : (type == MediaType.video ? '.mp4' : '.jpg');
-    final name = 'a_${DateTime.now().millisecondsSinceEpoch}$ext';
-    final dest = p.join(dir, name);
-
     final src = File(srcPath);
     if (!await src.exists()) return srcPath;
+
+    final srcExt = p.extension(srcPath).toLowerCase();
+    final ext = _mediaExtensions.contains(srcExt) ? srcExt : _defaultExt(type);
+
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    var dest = p.join(dir, 'a_$stamp$ext');
+    for (var i = 1; await File(dest).exists(); i++) {
+      dest = p.join(dir, 'a_${stamp}_$i$ext');
+    }
     // 跨分区需复制，失败则回落原路径
     try {
       await src.copy(dest);
@@ -664,24 +680,6 @@ class DiaryDatabase {
   Future<void> deleteTask(int id) async {
     final db = await database;
     await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
-  }
-
-  /// 查询某月有星标事项的日期集合（日历实心星用）
-  Future<Set<int>> starredDaysInMonth(int year, int month) async {
-    final db = await database;
-    final prefix = DateFmt.yearMonth(year, month);
-    final rows = await db.query(
-      'tasks',
-      columns: ['date'],
-      where: "substr(date,1,7) = ? AND starred = 1",
-      whereArgs: [prefix],
-    );
-    final set = <int>{};
-    for (final r in rows) {
-      final d = DateTime.tryParse((r['date'] as String?) ?? '');
-      if (d != null) set.add(d.day);
-    }
-    return set;
   }
 
   /// 查询所有星标事项的日期（按日），日历实心星联动用

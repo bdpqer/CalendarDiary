@@ -1,6 +1,6 @@
 // 冒烟测试：确保应用可正常构建并启动。
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:calendardiary/main.dart';

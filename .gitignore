@@ -58,3 +58,21 @@ tool/launcher_icon/preview_*.png
 tool/launcher_icon/foreground_cut.png
 tool/launcher_icon/foreground_text.png
 tool/launcher_icon/out/
+
+# Android 原生构建产物（含本地补丁包内的 gradle 输出）
+/android/build/
+/patched_audioplayers_android/android/build/
+/patched_audioplayers_android/android/.gradle/
+# 补丁包依赖解析产物（pub get 生成，非源码）
+/patched_audioplayers_android/pubspec.lock
+
+# 发布签名：keystore 与密码文件一律不入库
+/android/key.properties
+*.jks
+*.keystore
+
+# 本地临时工作目录（文档提取 / 截图脚本产物）
+/seal_work/
+
+# 编辑器本地配置
+/.vscode/

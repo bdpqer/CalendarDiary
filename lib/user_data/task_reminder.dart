@@ -240,15 +240,6 @@ class TaskReminderService {
     }
   }
 
-  /// 渠道重要性是否低于「高」（Android 5 及以上 [Importance.high] = 4）。
-  ///
-  /// `null`（渠道未创建）视为正常：此时尚未发过通知，用户无需处理。
-  Future<bool> isChannelImportanceDowngraded() async {
-    final v = await channelImportance();
-    if (v == null || v < 0) return false;
-    return v < 4;
-  }
-
   /// 跳转到本应用的系统「通知」设置页，供用户把渠道重要度调回「重要」。
   Future<bool> openNotificationSettings() async {
     if (!Platform.isAndroid) return false;

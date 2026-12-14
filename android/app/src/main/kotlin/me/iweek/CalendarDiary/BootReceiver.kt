@@ -35,9 +35,12 @@ class BootReceiver : BroadcastReceiver() {
                 SQLiteDatabase.openDatabase(
                     dbFile.path, null, SQLiteDatabase.OPEN_READONLY
                 ).use { db ->
+                    // 必须与 Dart 侧 DiaryDatabase.pendingReminders() 的条件保持一致：
+                    // 已完成（done = 1）的事项只是取消了系统闹钟，reminder 字段仍然保留，
+                    // 少了 done = 0 就会在重启后把它重新排上，导致「已完成的事项还响」。
                     db.rawQuery(
                         "SELECT id, content, reminder FROM tasks " +
-                            "WHERE reminder IS NOT NULL AND reminder > ?",
+                            "WHERE reminder IS NOT NULL AND done = 0 AND reminder > ?",
                         arrayOf(now.toString())
                     ).use { c ->
                         while (c.moveToNext()) {

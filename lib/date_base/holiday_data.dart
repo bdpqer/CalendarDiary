@@ -18,6 +18,66 @@ class HolidayData {
   /// 某年某月的安排：key 为 day，value 为休假信息
   /// 结构：{ 年: { 月: { 日: HolidayInfo } } }
   static final Map<int, Map<int, Map<int, HolidayInfo>>> _schedule = {
+    // ===== 2027 年（国办发明电〔2026〕10号）=====
+    2027: {
+      // 元旦：1/1-1/3 休（周五至周日，不调休）
+      1: {
+        1: const HolidayInfo(HolidayType.rest, '元旦'),
+        2: const HolidayInfo(HolidayType.rest, '元旦'),
+        3: const HolidayInfo(HolidayType.rest, '元旦'),
+        // 春节调休：1/31（周日）班
+        31: const HolidayInfo(HolidayType.work, '调休'),
+      },
+      // 春节：2/5-2/13 休（共9天），2/14（周日）班
+      2: {
+        5: const HolidayInfo(HolidayType.rest, '春节'),
+        6: const HolidayInfo(HolidayType.rest, '春节'),
+        7: const HolidayInfo(HolidayType.rest, '春节'),
+        8: const HolidayInfo(HolidayType.rest, '春节'),
+        9: const HolidayInfo(HolidayType.rest, '春节'),
+        10: const HolidayInfo(HolidayType.rest, '春节'),
+        11: const HolidayInfo(HolidayType.rest, '春节'),
+        12: const HolidayInfo(HolidayType.rest, '春节'),
+        13: const HolidayInfo(HolidayType.rest, '春节'),
+        14: const HolidayInfo(HolidayType.work, '调休'),
+      },
+      // 清明：4/3-4/5 休（周六至周一，不调休）
+      4: {
+        3: const HolidayInfo(HolidayType.rest, '清明'),
+        4: const HolidayInfo(HolidayType.rest, '清明'),
+        5: const HolidayInfo(HolidayType.rest, '清明'),
+      },
+      // 劳动节：5/1-5/5 休（共5天），5/8（周六）班
+      5: {
+        1: const HolidayInfo(HolidayType.rest, '劳动节'),
+        2: const HolidayInfo(HolidayType.rest, '劳动节'),
+        3: const HolidayInfo(HolidayType.rest, '劳动节'),
+        4: const HolidayInfo(HolidayType.rest, '劳动节'),
+        5: const HolidayInfo(HolidayType.rest, '劳动节'),
+        8: const HolidayInfo(HolidayType.work, '调休'),
+      },
+      // 端午：6/9 休（不调休）
+      6: {
+        9: const HolidayInfo(HolidayType.rest, '端午'),
+      },
+      // 中秋：9/15 休；国庆调休 9/26（周日）班
+      9: {
+        15: const HolidayInfo(HolidayType.rest, '中秋'),
+        26: const HolidayInfo(HolidayType.work, '调休'),
+      },
+      // 国庆：10/1-10/7 休（共7天），10/9（周六）班
+      10: {
+        1: const HolidayInfo(HolidayType.rest, '国庆节'),
+        2: const HolidayInfo(HolidayType.rest, '国庆节'),
+        3: const HolidayInfo(HolidayType.rest, '国庆节'),
+        4: const HolidayInfo(HolidayType.rest, '国庆节'),
+        5: const HolidayInfo(HolidayType.rest, '国庆节'),
+        6: const HolidayInfo(HolidayType.rest, '国庆节'),
+        7: const HolidayInfo(HolidayType.rest, '国庆节'),
+        9: const HolidayInfo(HolidayType.work, '调休'),
+      },
+    },
+
     // ===== 2026 年（国办发明电〔2025〕7号）=====
     2026: {
       // 元旦：1/1-1/3 休，1/4(周日) 班

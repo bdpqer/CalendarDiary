@@ -40,6 +40,11 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.5.6
 
+  # 这两个包替代 flutter 官方 material/cupertino 导入（见各文件 import）。
+  # 必须锁定精确版本：依赖漂移会直接改变全 App 的控件行为，且其本地化
+  # delegate 与 flutter_localizations 存在同名冲突（main.dart 里有 hide）。
+  material_ui: 1.11.1
+  cupertino_ui: 1.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -53,9 +58,22 @@ dependency_overrides:
   audioplayers_android:
     path: patched_audioplayers_android
 
+# 构建环境：本环境无法访问 github.com 下载 sqlite3 预编译库。
+# Android 用系统自带 libsqlite3.so（sqflite 功能不受影响），其他平台保持默认。
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        android: system
+        default: sqlite3
+
 flutter:
   uses-material-design: true
 
   assets:
     # 「历史上的今天」数据（按 MM-DD 索引，已转简体）
     - assets/history_in_today.json
+    # 设置页「关于」在运行时读取 version 字段，保证版本号只有一个来源。
+    # 代价仅是打包这份 2KB 文件（package_info_plus 与 flutter_secure_storage
+    # 的 win32 依赖相互冲突，无法引入）。
+    - pubspec.yaml
